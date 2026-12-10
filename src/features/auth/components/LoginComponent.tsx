@@ -26,7 +26,7 @@ function IconBox({ children }: { children: React.ReactNode }) {
 }
 
 export default function LoginComponent() {
-    const { loginWithGoogle, isLoading } = useOAuthLogin();
+    const { loginWithGoogle, isLoading, error } = useOAuthLogin();
 
     return (
         <Box
@@ -77,6 +77,12 @@ export default function LoginComponent() {
                 >
                     Continue with Google
                 </Button>
+
+                {error && (
+                    <Typography role="alert" color="error" variant="body2" sx={{ mt: 2 }}>
+                        {error}
+                    </Typography>
+                )}
 
                 <Button
                     variant="contained"
