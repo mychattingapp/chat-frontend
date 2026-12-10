@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { OAuthLoginAPI } from "../api/auth";
+import { useRef, useState } from "react";
+import { OAuthLoginAPI, waitForBackend } from "../api/auth";
 import useAuth from "./useAuth";
 
 const getErrorMessage = (error: unknown) => {
@@ -14,18 +14,22 @@ export default function useOAuthLogin() {
   const [isLoading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { logout } = useAuth();
+  const loginPending = useRef(false);
 
   const loginWithGoogle = async () => {
+    if (loginPending.current) return;
+    loginPending.current = true;
+    setError(null);
     setLoading(true);
     try {
+      await waitForBackend();
       await OAuthLoginAPI("google");
-      // redirect or update auth state
-      console.log("Google login successful");
     }
     catch (error: unknown) {
       setError(getErrorMessage(error));
     }
     finally {
+      loginPending.current = false;
       setLoading(false);
     }
   };
